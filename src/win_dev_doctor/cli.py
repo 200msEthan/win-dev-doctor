@@ -51,6 +51,7 @@ from win_dev_doctor.registry import CheckConflict, discover_checks
 from win_dev_doctor.reporter import (
     export_diagnostic_bundle,
     render_html_report,
+    render_junit_report,
     render_markdown_report,
     render_sarif_report,
 )
@@ -389,7 +390,7 @@ def check(
     ] = False,
     report_format: Annotated[
         str,
-        typer.Option("--format", help="Output format: table or sarif."),
+        typer.Option("--format", help="Output format: table, sarif, or junit."),
     ] = "table",
     sarif_location: Annotated[
         str | None,
@@ -456,13 +457,13 @@ def check(
 ) -> None:
     """Run all Windows developer health checks."""
     format_mode = report_format.strip().lower()
-    if format_mode not in ("table", "sarif"):
-        raise typer.BadParameter("Choose table or sarif.", param_hint="--format")
-    if format_mode == "sarif" and json_out:
-        raise typer.BadParameter("Choose either --json or --format sarif.", param_hint="--format")
-    if clipboard and (json_out or format_mode == "sarif"):
+    if format_mode not in ("table", "sarif", "junit"):
+        raise typer.BadParameter("Choose table, sarif, or junit.", param_hint="--format")
+    if format_mode != "table" and json_out:
+        raise typer.BadParameter(f"Choose either --json or --format {format_mode}.", param_hint="--format")
+    if clipboard and (json_out or format_mode != "table"):
         raise typer.BadParameter(
-            "Copies the Markdown report only; drop --json or --format sarif.",
+            "Copies the Markdown report only; drop --json or --format.",
             param_hint="--clipboard",
         )
     location = None
@@ -520,6 +521,12 @@ def check(
 
     if format_mode == "sarif":
         typer.echo(render_sarif_report(results, location=location))
+        if strict and failed:
+            raise typer.Exit(code=1)
+        return
+
+    if format_mode == "junit":
+        typer.echo(render_junit_report(results, timings_ms))
         if strict and failed:
             raise typer.Exit(code=1)
         return
