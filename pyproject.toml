@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "win-dev-doctor"
-version = "0.4.6"
+version = "1.0.0"
 description = "Fast, modular CLI & MCP doctor for Windows developers — diagnose PATH, kill stuck ports, check dev config, and reclaim cache space."
 readme = "README.md"
 license = { text = "MIT" }
@@ -14,7 +14,7 @@ authors = [
 ]
 keywords = ["windows", "cli", "mcp", "claude", "developer-tools", "diagnostics", "ports", "path", "cache", "doctor"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",

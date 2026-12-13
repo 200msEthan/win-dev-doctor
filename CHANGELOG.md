@@ -2,6 +2,25 @@
 
 All notable changes to `win-dev-doctor` are documented in this file.
 
+## [1.0.0] - 2026-12-13 (Stable Release)
+
+`win-dev-doctor` leaves beta. From now on the project follows strict [Semantic Versioning](https://semver.org/):
+patch releases for fixes, minor releases for new checks and features, and a major release only for breaking CLI or JSON changes.
+
+### Added
+- **Elevation-aware fixes:** `wdd fix --long-paths` (enable Windows `LongPathsEnabled`, `#55`) and `wdd fix --defender` (Defender exclusions for common dev folders, `#54`). Both preview the exact change, apply only from an elevated terminal, and otherwise print a copy-paste elevated PowerShell command.
+- **Automatic winget updates:** the release workflow now opens or updates the `microsoft/winget-pkgs` manifest PR for `ReillyWalter.WinDevDoctor` on every release (`#104`).
+- **CLI:** `wdd check --markdown` (compact report for LLMs and issues), `wdd fix --wslconfig`, named backups with `--list-backups` / `--restore` (`#403`, `#408`), project config applied from `.wdd.toml` / `pyproject.toml` (`#397`), `wdd init`, `wdd fix --interactive`.
+- **MCP:** `wdd fix` apply and rollback exposed as MCP tools (`#412`).
+- **GitHub Action:** composite action for auditing Windows runners (`#409`) and a Scoop manifest kept up to date by the release workflow (`#420`).
+- **New diagnostics:** `ollama`, `ssh`, `loopback`, `protobuf`, `repo_hygiene` (tracked `.env` files), PowerShell profile size, WinGet upgrades, `.wslconfig` memory/swap caps, ssh-agent service state, hosts file validation, Scoop shims, non-MSVC Rust toolchain, large Cargo target dir, low free disk space, and Windows Terminal detection in the encoding check.
+- Registry integrity test guaranteeing unique check IDs and complete metadata.
+- **1,232 passing tests** across 140 diagnostics.
+
+### Contributors
+Thank you to everyone who built `win-dev-doctor` in its first two weeks:
+`@reillywalter`, `@Aaditya1305`, `@ktwu1997`, `@FranklinNexus`, `@Alkhanizi-hashem`, `@Yaswanth-15`, `@hedigrrr1`, `@NginxL`, `@adhirajdevtiwari`, `@ryzetv7505`, `@Mugunth007`, `@devashish10079`, `@friedman-max`, `@rithuvarshiniudhayakumar-oss`, `@Yash200531`, `@Aadithya-kl`, `@omarelshamy25x`, `@ocakciomursel-pixel`, `@Daronely`, `@amulyapalani`, `@Priyanshu8959`, `@kalongol`, `@mir-ashiq`, `@Abdulrehman1978`, `@anushkasingh-commits`, `@gardemia-desing`, `@chenxiaokeng666-prog`, `@KiranSinha872`, `@Turbo-Light`, `@TheNinoDev`, `@prathameshsawant6636`, `@s1reyash`, `@janya-mahesh`, `@zaytrillinaudio`, `@qorud02`.
+
 ## [0.4.6] - 2026-12-12
 
 ### Added
