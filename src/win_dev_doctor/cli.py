@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import codecs
+import difflib
 import json
 import os
 import platform
@@ -547,6 +548,92 @@ def list_checks(
         table.add_row(chk.id, chk.category, chk.name, chk.description)
 
     console.print(table)
+
+
+_CATEGORY_WHY_MATTERS: dict[str, str] = {
+    "ai": "Ensures local AI runtimes and CLIs are reachable so agentic workflows run reliably.",
+    "containers": "Catches container runtime and orchestration issues before builds or dev envs stall.",
+    "environment": "Prevents broken PATH lookups, missing env vars, and shell startup surprises.",
+    "git": "Prevents line-ending corruption, credential prompts, and slow repo operations in Git.",
+    "network": "Surfaces proxy, TLS, DNS, and port conflicts that break package managers and servers.",
+    "performance": "Identifies Defender, filesystem, and runtime bottlenecks that slow down builds.",
+    "security": "Flags risky credential, SSH, or firewall settings before they leak secrets or block tools.",
+    "storage": "Identifies disk bloat, cache buildup, and filesystem limits that degrade build speed.",
+    "toolchain": "Verifies compilers, SDKs, and developer CLIs are installed and wired on PATH.",
+    "windows": "Detects Windows-specific OS limits (paths, symlinks, WSL) that trip up dev tools.",
+}
+
+_AUTO_FIX_HINTS: dict[str, str] = {
+    "path": "Run `wdd fix --path` to remove missing or duplicate PATH entries with a backup.",
+    "git": "Run `wdd fix --git` to apply recommended Windows Git settings safely.",
+    "wslconfig": "Run `wdd fix --wsl` to generate or update `.wslconfig` with sensible limits.",
+    "long-paths": "Run `wdd admin-fix` in an elevated terminal to enable Win32 long paths.",
+    "defender": "Run `wdd admin-fix` in an elevated terminal to add Defender workspace exclusions.",
+    "symlinks": "Run `wdd admin-fix` in an elevated terminal to enable Developer Mode for symlinks.",
+}
+
+
+def _explain_payload(chk) -> dict[str, object]:
+    description = (chk.description or "").strip() or (type(chk).__doc__ or "").strip() or chk.name
+    why = (getattr(chk, "why", None) or "").strip() or _CATEGORY_WHY_MATTERS.get(
+        chk.category.lower(),
+        f"Validates the `{chk.category}` area of your dev environment to catch issues early.",
+    )
+    how_to_fix = (getattr(chk, "how_to_fix", None) or "").strip() or _AUTO_FIX_HINTS.get(
+        chk.id.lower(),
+        f"Run `wdd check --only {chk.id} --verbose` to inspect findings and follow the check's `fix_hint`.",
+    )
+    return {
+        "id": chk.id,
+        "name": chk.name,
+        "category": chk.category,
+        "deep": bool(chk.deep),
+        "description": description,
+        "why_it_matters": why,
+        "how_to_fix": how_to_fix,
+    }
+
+
+@app.command("explain")
+def explain_check(
+    check_id: Annotated[
+        str,
+        typer.Argument(help="Check ID to explain (run `wdd list` to see available IDs)."),
+    ],
+    json_out: Annotated[
+        bool,
+        typer.Option("--json", help="Emit check explanation as JSON."),
+    ] = False,
+) -> None:
+    """Explain a check's description, why it matters, and how to fix issues it reports."""
+    checks = discover_checks(include_deep=True)
+    wanted = check_id.strip().lower()
+    by_id = {chk.id.lower(): chk for chk in checks}
+    chk = by_id.get(wanted)
+
+    if chk is None:
+        suggestions = difflib.get_close_matches(wanted, sorted(by_id.keys()), n=3, cutoff=0.5)
+        msg = f"Unknown check ID: {check_id!r}."
+        if suggestions:
+            msg += f" Did you mean: {', '.join(suggestions)}?"
+        msg += " Run `wdd list` to see all available check IDs."
+        console.print(f"[red]{escape(msg)}[/red]")
+        raise typer.Exit(code=1)
+
+    payload = _explain_payload(chk)
+    if json_out:
+        typer.echo(json.dumps(payload, indent=2))
+        return
+
+    body = (
+        f"[bold]Name:[/bold] {escape(str(payload['name']))}\n"
+        f"[bold]Category:[/bold] {escape(str(payload['category']))}"
+        f"{' (deep)' if payload['deep'] else ''}\n\n"
+        f"[bold]Description:[/bold]\n{escape(str(payload['description']))}\n\n"
+        f"[bold]Why it matters:[/bold]\n{escape(str(payload['why_it_matters']))}\n\n"
+        f"[bold]How to fix:[/bold]\n{escape(str(payload['how_to_fix']))}"
+    )
+    console.print(Panel(body, title=f"Check: {escape(str(payload['id']))}", border_style="cyan"))
 
 
 def _build_ports_table(
