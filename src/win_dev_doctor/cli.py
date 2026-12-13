@@ -22,7 +22,7 @@ from rich.table import Table
 from rich.text import Text
 from typer.completion import get_completion_script
 
-from win_dev_doctor import __version__
+from win_dev_doctor import __version__, admin_fixes
 from win_dev_doctor.check_diff import read_statuses, status_change
 from win_dev_doctor.checks.caches import clean_cache_dir, format_bytes, scan_caches
 from win_dev_doctor.checks.dev_tools import DevToolsCheck
@@ -1071,6 +1071,58 @@ def _run_wslconfig_flow(*, dry_run: bool, yes: bool) -> None:
     console.print("Run `wsl --shutdown` and restart your distros for WSL to pick up the new settings.")
 
 
+def _run_long_paths_flow(*, dry_run: bool, yes: bool) -> None:
+    plan = admin_fixes.plan_long_paths()
+    if plan.error:
+        console.print(f"[yellow]{escape(plan.error)}; nothing was changed.[/yellow]")
+        return
+    console.print("[bold yellow]Windows long paths:[/bold yellow]")
+    value_path = f"HKLM\\{admin_fixes.LONG_PATHS_KEY}\\{admin_fixes.LONG_PATHS_VALUE}"
+    console.print(f"  {escape(value_path)}: {plan.current} -> 1")
+    if not plan.has_changes:
+        console.print("[green]Nothing to fix — LongPathsEnabled is already 1.[/green]")
+        return
+    if dry_run:
+        console.print("\n[cyan]Dry run — no changes were applied.[/cyan]")
+        console.print(f"Elevated PowerShell command:\n  {escape(plan.snippet)}")
+        return
+    if not plan.elevated:
+        console.print("[red]Administrator rights are required.[/red] Run this in an elevated PowerShell:")
+        console.print(f"  {escape(plan.snippet)}")
+        raise typer.Exit(code=1)
+    if not yes and not typer.confirm("Enable LongPathsEnabled=1 in HKLM?", default=True):
+        console.print("Aborted.")
+        raise typer.Exit(code=0)
+    admin_fixes.apply_long_paths()
+    console.print("[bold green]LongPathsEnabled set to 1.[/bold green] Restart your terminals to apply.")
+
+
+def _run_defender_flow(*, dry_run: bool, yes: bool) -> None:
+    plan = admin_fixes.plan_defender_exclusions()
+    if plan.error:
+        console.print(f"[red]Cannot update Defender exclusions:[/red] {escape(plan.error)}")
+        raise typer.Exit(code=1)
+    if not plan.missing:
+        console.print("[green]Nothing to fix — no unexcluded dev folders found.[/green]")
+        return
+    console.print("[bold yellow]Defender exclusions to add:[/bold yellow]")
+    for command in plan.commands:
+        console.print(f"  {escape(command)}")
+    if dry_run:
+        console.print("\n[cyan]Dry run — no changes were applied.[/cyan]")
+        console.print("Paste the commands into an elevated PowerShell.")
+        return
+    if not plan.elevated:
+        console.print("[red]Administrator rights are required.[/red]")
+        console.print("Paste the commands above into an elevated PowerShell.")
+        raise typer.Exit(code=1)
+    if not yes and not typer.confirm("Add these Defender exclusions?", default=True):
+        console.print("Aborted.")
+        raise typer.Exit(code=0)
+    admin_fixes.apply_defender_exclusions(plan)
+    console.print("[bold green]Defender exclusions added.[/bold green]")
+
+
 @app.command()
 def fix(
     dry_run: Annotated[
@@ -1109,6 +1161,22 @@ def fix(
         bool,
         typer.Option("--interactive", "-i", help="Interactively confirm each fix step."),
     ] = False,
+    long_paths: Annotated[
+        bool,
+        typer.Option(
+            "--long-paths",
+            help="Enable Windows long paths (HKLM LongPathsEnabled=1). Needs an elevated terminal; "
+            "otherwise prints the exact PowerShell command. Combine only with --dry-run or --yes.",
+        ),
+    ] = False,
+    defender: Annotated[
+        bool,
+        typer.Option(
+            "--defender",
+            help="Add Windows Defender exclusions for common dev folders. Needs an elevated terminal; "
+            "--dry-run prints copy-paste Add-MpPreference commands.",
+        ),
+    ] = False,
     wslconfig: Annotated[
         bool,
         typer.Option(
@@ -1126,6 +1194,17 @@ def fix(
         raise typer.BadParameter(
             "Combine --wslconfig only with --dry-run or --yes.", param_hint="--wslconfig"
         )
+    if long_paths or defender:
+        if rollback or list_backups_ or restore is not None or symlinks or wslconfig or interactive:
+            raise typer.BadParameter(
+                "Combine --long-paths/--defender only with --dry-run or --yes.",
+                param_hint="--long-paths" if long_paths else "--defender",
+            )
+        if long_paths:
+            _run_long_paths_flow(dry_run=dry_run, yes=yes)
+        if defender:
+            _run_defender_flow(dry_run=dry_run, yes=yes)
+        return
     if symlinks:
         console.print("[bold cyan]Windows Developer Mode / Symlinks Guide[/bold cyan]")
         console.print(

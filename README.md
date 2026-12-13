@@ -437,3 +437,14 @@ Drop a single file in `src/win_dev_doctor/checks/` subclassing `BaseCheck` — t
 wdd init                  # Generate .wdd.toml with auto-detected project checks
 wdd fix --interactive     # Step-by-step confirmation for PATH and Git fixes
 ```
+
+### Elevation-aware fixes (`--long-paths`, `--defender`)
+
+```powershell
+wdd fix --long-paths --dry-run   # Preview LongPathsEnabled=1 and the exact elevated PowerShell command
+wdd fix --long-paths --yes       # Apply it (needs an elevated terminal)
+wdd fix --defender --dry-run     # Copy-paste Add-MpPreference commands for unexcluded dev folders
+wdd fix --defender --yes         # Add the exclusions (needs an elevated terminal)
+```
+
+Without administrator rights, `wdd` never changes anything: it prints the exact command to paste into an elevated PowerShell.
