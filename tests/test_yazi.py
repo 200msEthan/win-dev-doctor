@@ -1,0 +1,93 @@
+"""Tests for the yazi check."""
+
+from __future__ import annotations
+
+import subprocess
+
+from win_dev_doctor.checks import yazi
+from win_dev_doctor.models import Status
+
+VERSION = "Yazi 25.3.2 (a1b2c3d 2025-03-02)"
+
+
+def test_missing_yazi_is_information(monkeypatch) -> None:
+    monkeypatch.setattr(yazi.shutil, "which", lambda binary: None)
+
+    result = yazi.YaziCheck().run()
+
+    assert result.status is Status.INFO
+    assert "not installed" in result.summary
+    assert "sxyazi.yazi" in result.fix_hint
+
+
+def test_installed_yazi_reports_version(monkeypatch) -> None:
+    monkeypatch.setattr(yazi.shutil, "which", lambda binary: f"/usr/bin/{binary}")
+    monkeypatch.setattr(yazi, "_yazi_version", lambda: VERSION)
+
+    result = yazi.YaziCheck().run()
+
+    assert result.status is Status.OK
+    assert VERSION in result.summary
+
+
+def test_unreadable_version_warns(monkeypatch) -> None:
+    monkeypatch.setattr(yazi.shutil, "which", lambda binary: f"/usr/bin/{binary}")
+    monkeypatch.setattr(yazi, "_yazi_version", lambda: None)
+
+    result = yazi.YaziCheck().run()
+
+    assert result.status is Status.WARN
+    assert "could not be read" in result.summary
+
+
+def test_version_reads_first_output_line(monkeypatch) -> None:
+    calls = []
+
+    class Proc:
+        returncode = 0
+        stdout = f"{VERSION}\n"
+        stderr = ""
+
+    def run(*args, **kwargs):
+        calls.append(args[0])
+        return Proc()
+
+    monkeypatch.setattr(yazi.subprocess, "run", run)
+
+    assert yazi._yazi_version() == VERSION
+    assert calls == [["yazi", "--version"]]
+
+
+def test_version_is_none_on_nonzero_exit(monkeypatch) -> None:
+    class Proc:
+        returncode = 1
+        stdout = ""
+        stderr = "error"
+
+    monkeypatch.setattr(yazi.subprocess, "run", lambda *args, **kwargs: Proc())
+
+    assert yazi._yazi_version() is None
+
+
+def test_version_is_none_when_yazi_cannot_start(monkeypatch) -> None:
+    def fail(*args, **kwargs):
+        raise OSError("not found")
+
+    monkeypatch.setattr(yazi.subprocess, "run", fail)
+
+    assert yazi._yazi_version() is None
+
+
+def test_version_is_none_on_timeout(monkeypatch) -> None:
+    def hang(*args, **kwargs):
+        raise subprocess.TimeoutExpired(cmd="yazi", timeout=3)
+
+    monkeypatch.setattr(yazi.subprocess, "run", hang)
+
+    assert yazi._yazi_version() is None
+
+
+def test_check_is_discovered() -> None:
+    from win_dev_doctor.registry import discover_checks
+
+    assert "yazi" in {check.id for check in discover_checks()}
