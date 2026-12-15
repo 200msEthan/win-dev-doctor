@@ -388,6 +388,14 @@ def check(
             help="Comma-separated list of check IDs to run (e.g. path,long-paths,git).",
         ),
     ] = None,
+    exclude: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--exclude",
+            "-x",
+            help="Check ID(s) to skip (comma-separated or repeated, e.g. --exclude docker,wsl).",
+        ),
+    ] = None,
     category: Annotated[
         str | None,
         typer.Option("--category", "-c", help="Only run checks in this category (e.g. toolchain, windows)."),
@@ -506,6 +514,15 @@ def check(
     checks = discover_checks(selected, include_deep=True) if deep else discover_checks(selected)
     if not only and config.ignore:
         checks = [check for check in checks if check.id.lower() not in config.ignore]
+    if exclude:
+        excluded_ids = {
+            item.strip().lower()
+            for raw in exclude
+            for item in raw.split(",")
+            if item.strip()
+        }
+        if excluded_ids:
+            checks = [check for check in checks if check.id.lower() not in excluded_ids]
     if category is not None:
         wanted = category.strip().lower()
         checks = [chk for chk in checks if chk.category.lower() == wanted]
