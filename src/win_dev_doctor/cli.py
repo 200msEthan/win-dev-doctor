@@ -45,7 +45,7 @@ from win_dev_doctor.command_output import decode_command_output
 from win_dev_doctor.docker_ports import DockerBinding, containers_for_port, list_docker_bindings
 from win_dev_doctor.fixer import apply_fixes, list_backups, restore_backup, rollback_last_fix
 from win_dev_doctor.mcp_setup import CLIENTS, configure_client, detect_installed_clients, registration_status
-from win_dev_doctor.models import BaseCheck, CheckResult, Status
+from win_dev_doctor.models import BaseCheck, CheckResult, Status, check_tags
 from win_dev_doctor.path_snapshot import collect_path_snapshot, diff_snapshot, export_snapshot
 from win_dev_doctor.project_config import ProjectConfig, load_project_config
 from win_dev_doctor.registry import CheckConflict, discover_checks
@@ -400,6 +400,14 @@ def check(
         str | None,
         typer.Option("--category", "-c", help="Only run checks in this category (e.g. toolchain, windows)."),
     ] = None,
+    tag: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--tag",
+            "-t",
+            help="Only run checks matching tag(s) (comma-separated or repeated, e.g. --tag python,docker).",
+        ),
+    ] = None,
     verbose: Annotated[
         bool,
         typer.Option("--verbose", "-v", help="Show detailed findings and fix hints."),
@@ -526,6 +534,15 @@ def check(
     if category is not None:
         wanted = category.strip().lower()
         checks = [chk for chk in checks if chk.category.lower() == wanted]
+    if tag:
+        wanted_tags = {
+            item.strip().lower()
+            for raw in tag
+            for item in raw.split(",")
+            if item.strip()
+        }
+        if wanted_tags:
+            checks = [chk for chk in checks if check_tags(chk) & wanted_tags]
     for check in checks:
         if config.dev_ports is not None and isinstance(check, (DevPortsCheck, ExcludedPortsCheck)):
             check.monitored_ports = config.dev_ports

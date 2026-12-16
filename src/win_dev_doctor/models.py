@@ -57,8 +57,53 @@ class BaseCheck(ABC):
     description: str = ""
     order: int = 100
     deep: bool = False
+    tags: tuple[str, ...] = ()
 
     @abstractmethod
     def run(self) -> CheckResult:
         """Execute the check and return a CheckResult."""
         raise NotImplementedError
+
+
+_TAG_CHECK_IDS: dict[str, frozenset[str]] = {
+    "python": frozenset({
+        "python-env", "python-launcher", "pyenv", "py-packaging",
+        "pip-config", "pipx", "uv", "ruff", "poetry", "conda", "torch-cuda",
+    }),
+    "node": frozenset({
+        "node-managers", "fnm", "bun", "deno", "corepack", "js-globals", "biome",
+    }),
+    "docker": frozenset({
+        "docker", "podman", "lazydocker", "vhdx-bloat",
+    }),
+    "kubernetes": frozenset({
+        "kubectl", "helm", "kind", "minikube", "k9s", "kustomize",
+    }),
+    "wsl": frozenset({
+        "wsl", "wslconfig", "vhdx-bloat",
+    }),
+    "security": frozenset({
+        "dotfiles-secrets", "repo-hygiene", "ssh", "git-signing",
+        "git-cred", "defender", "ssl-ca", "mkcert", "age", "sops",
+    }),
+    "git": frozenset({
+        "git", "git-config", "git-cred", "git-defaults", "git-lfs",
+        "git-signing", "gitignore-global", "gh", "lazygit", "delta",
+    }),
+    "rust": frozenset({"rust", "cargo", "sccache"}),
+    "go": frozenset({"go", "golang", "gomodcache"}),
+    "java": frozenset({"java", "java-env", "java-android", "jvm-build"}),
+    "dotnet": frozenset({"dotnet", "nuget"}),
+}
+
+
+def check_tags(check: BaseCheck) -> frozenset[str]:
+    """Return normalized tags for a check (explicit tags, category, and ecosystem tags)."""
+    resolved = {t.strip().lower() for t in check.tags if t.strip()}
+    if check.category.strip():
+        resolved.add(check.category.strip().lower())
+    cid = check.id.strip().lower()
+    for tag_name, ids in _TAG_CHECK_IDS.items():
+        if cid in ids:
+            resolved.add(tag_name)
+    return frozenset(resolved)
