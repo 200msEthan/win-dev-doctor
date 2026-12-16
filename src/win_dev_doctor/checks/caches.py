@@ -22,6 +22,39 @@ class CacheTarget:
     size_bytes: int = 0
 
 
+CACHE_CATEGORIES: dict[str, str] = {
+    "pip": "Python",
+    "uv": "Python",
+    "ruff": "Python",
+    "mypy": "Python",
+    "npm": "Node.js",
+    "npm-roaming": "Node.js",
+    "pnpm": "Node.js",
+    "yarn": "Node.js",
+    "cargo": "Rust",
+    "nuget": ".NET",
+    "gradle": "JVM",
+}
+
+
+def cache_category(cache_id: str) -> str:
+    """Return a display category for a known cache target ID."""
+    return CACHE_CATEGORIES.get(cache_id.lower(), "Other")
+
+
+def summarize_caches_by_category(caches: list[CacheTarget]) -> list[tuple[str, int, int]]:
+    """Aggregate cache counts and byte sizes by category, largest first."""
+    totals: dict[str, tuple[int, int]] = {}
+    for item in caches:
+        cat = cache_category(item.id)
+        count, size = totals.get(cat, (0, 0))
+        totals[cat] = (count + 1, size + item.size_bytes)
+    return sorted(
+        ((cat, count, size) for cat, (count, size) in totals.items()),
+        key=lambda row: (-row[2], row[0]),
+    )
+
+
 def format_bytes(num_bytes: int) -> str:
     """Format byte count into human-readable units."""
     value = float(num_bytes)

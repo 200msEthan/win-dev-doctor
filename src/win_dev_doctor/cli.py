@@ -30,7 +30,12 @@ from typer.completion import get_completion_script
 
 from win_dev_doctor import __version__, admin_fixes
 from win_dev_doctor.check_diff import read_statuses, status_change
-from win_dev_doctor.checks.caches import clean_cache_dir, format_bytes, scan_caches
+from win_dev_doctor.checks.caches import (
+    clean_cache_dir,
+    format_bytes,
+    scan_caches,
+    summarize_caches_by_category,
+)
 from win_dev_doctor.checks.dev_tools import DevToolsCheck
 from win_dev_doctor.checks.excluded_ports import ExcludedPortsCheck
 from win_dev_doctor.checks.path_health import inspect_path
@@ -1322,6 +1327,16 @@ def clean(
     console.print(f"\nTotal reclaimable: [bold yellow]{format_bytes(total_bytes)}[/bold yellow]")
 
     if dry_run:
+        breakdown = Table(title="Size Breakdown by Category")
+        breakdown.add_column("Category", style="bold cyan", no_wrap=True)
+        breakdown.add_column("Caches", justify="right", no_wrap=True)
+        breakdown.add_column("Size", justify="right", style="yellow", no_wrap=True)
+        breakdown.add_column("Share", justify="right", no_wrap=True)
+        for cat, count, cat_bytes in summarize_caches_by_category(caches):
+            pct = (cat_bytes / total_bytes * 100.0) if total_bytes else 0.0
+            breakdown.add_row(cat, str(count), format_bytes(cat_bytes), f"{pct:.1f}%")
+        console.print()
+        console.print(breakdown)
         console.print("[cyan]Dry run — no files were deleted.[/cyan]")
         return
 
