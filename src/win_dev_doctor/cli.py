@@ -1762,6 +1762,14 @@ def setup(
     status: Annotated[
         bool, typer.Option("--status", help="Inspect client registrations without changing any files.")
     ] = False,
+    list_clients: Annotated[
+        bool,
+        typer.Option(
+            "--list",
+            "-l",
+            help="List all supported MCP clients and their registration status.",
+        ),
+    ] = False,
 ) -> None:
     """Register win-dev-doctor in a supported client's MCP configuration."""
     mode = runner.strip().lower()
@@ -1769,8 +1777,8 @@ def setup(
         console.print(f"[red]Invalid runner '{runner}'. Choose 'uvx' or 'wdd'.[/red]")
         raise typer.Exit(code=2)
     use_uvx = mode == "uvx"
-    if status and remove:
-        raise typer.BadParameter("Use --status and --remove separately.")
+    if (status or list_clients) and remove:
+        raise typer.BadParameter("Use --status/--list and --remove separately.")
 
     if client:
         raw = [c.strip().lower() for c in client.split(",") if c.strip()]
@@ -1785,7 +1793,7 @@ def setup(
                 )
                 raise typer.Exit(code=2)
             targets = raw
-    elif status:
+    elif status or list_clients:
         targets = list(CLIENTS)
     else:
         targets = detect_installed_clients()
@@ -1795,6 +1803,19 @@ def setup(
                 "Specify one explicitly, e.g. `wdd setup --client claude-code` or `--client all`."
             )
             return
+
+    if list_clients:
+        table = Table("ID", "Client", "Status", "Details", title="Supported MCP Clients")
+        has_error = False
+        for cid in targets:
+            state, detail = registration_status(cid)
+            table.add_row(cid, CLIENTS[cid].name, state, Text(detail))
+            if state == "error":
+                has_error = True
+        console.print(table)
+        if has_error:
+            raise typer.Exit(code=1)
+        return
 
     if status:
         table = Table("Client", "Status", "Details", title="win-dev-doctor MCP registration")
