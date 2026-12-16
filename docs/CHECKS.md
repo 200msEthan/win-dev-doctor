@@ -178,6 +178,7 @@ The descriptions below come from each check's registry metadata. A check's sugge
 | `mise` | mise | Check whether mise (development tool manager) is on PATH and report its version. |
 | `biome` | Biome | Check whether Biome is on PATH and report its version. |
 | `ruff` | Ruff | Check whether Ruff is on PATH and report its version. |
+| `ansible` | Ansible | Check whether ansible is on PATH and report its version. |
 | `dust` | dust | Check whether dust is on PATH and report its version. |
 | `terraform` | Terraform / OpenTofu | Check whether terraform or tofu is on PATH and report their versions. |
 | `oxlint` | oxlint | Check whether oxlint is on PATH and report its version. |
