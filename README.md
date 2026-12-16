@@ -446,6 +446,20 @@ script to the same place, shows the line it will add to `~/.bashrc` or to the
 before changing anything (`--yes` skips the prompt), backs up an existing
 profile to `<profile>.bak`, and does not add the line again if it is already there.
 
+## FAQ
+
+### Do I need administrator privileges to run `wdd`?
+
+No. `wdd check`, `wdd clean`, `wdd report`, and default `wdd fix` (user PATH cleanup, Git config, and `.wslconfig`) run without administrator rights. Only machine-wide fixes (`wdd fix --long-paths` and `wdd fix --defender`) require an elevated terminal — without elevation, `wdd` makes no changes and prints the exact PowerShell command to copy and run as Administrator.
+
+### Should I run `wdd` on native Windows or inside WSL2?
+
+Run `wdd` on native Windows (PowerShell, Command Prompt, or Git Bash) to diagnose Windows PATH, registry, Defender exclusions, ports, and `.wslconfig` settings. You can also run `wdd check` inside WSL2 or Linux/macOS to inspect cross-platform toolchains (Python, Node, Rust, Go, Git, Docker, etc.); Windows-only checks automatically report as informational/skipped on non-Windows platforms.
+
+### Does `wdd` work offline?
+
+Yes. All diagnostic checks, `wdd fix`, `wdd clean`, and `wdd report` inspect only local files, environment variables, registry keys, and installed CLI binaries — no telemetry is collected and no internet access is required once `win-dev-doctor` is installed.
+
 ## Contributing Quickstart
 
 ```powershell
