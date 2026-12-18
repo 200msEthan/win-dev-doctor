@@ -52,6 +52,7 @@ from win_dev_doctor.fixer import apply_fixes, list_backups, restore_backup, roll
 from win_dev_doctor.mcp_setup import CLIENTS, configure_client, detect_installed_clients, registration_status
 from win_dev_doctor.models import BaseCheck, CheckResult, Status, check_tags
 from win_dev_doctor.path_snapshot import collect_path_snapshot, diff_snapshot, export_snapshot
+from win_dev_doctor.profile import detect_tool_versions, load_profile_file, render_profile_toml
 from win_dev_doctor.project_config import ProjectConfig, load_project_config
 from win_dev_doctor.registry import CheckConflict, discover_checks
 from win_dev_doctor.reporter import (
@@ -2157,6 +2158,90 @@ def init(
     )
     output.write_text(content, encoding="utf-8")
     console.print(f"[green]Created {output}[/green] ({len(checks)} checks configured)")
+
+
+profile_app = typer.Typer(
+    name="profile",
+    help="Export or import shareable .wdd.toml environment baseline profiles.",
+    no_args_is_help=True,
+)
+app.add_typer(profile_app, name="profile")
+
+
+@profile_app.command("export")
+def profile_export(
+    output: Annotated[
+        Path,
+        typer.Option("--output", "-o", help="Path to write the exported .wdd.toml profile."),
+    ] = Path(".wdd.toml"),
+    only: Annotated[
+        str | None,
+        typer.Option("--only", help="Comma-separated list of expected check IDs to include."),
+    ] = None,
+    force: Annotated[
+        bool,
+        typer.Option("--force", "-f", help="Overwrite existing output file if it exists."),
+    ] = False,
+    no_color: NoColorOption = False,
+) -> None:
+    """Export current environment baseline (tool versions and expected checks) to a .wdd.toml file."""
+    out = _command_console(no_color)
+    if output.exists() and not force:
+        out.print(f"[yellow]{output} already exists. Use --force to overwrite.[/yellow]")
+        raise typer.Exit(code=1)
+
+    settings = _project_settings()
+    selected = [item.strip() for item in only.split(",") if item.strip()] if only else settings.checks
+    checks = tuple(chk.id for chk in discover_checks(selected))
+    tool_versions = {**settings.tool_versions, **detect_tool_versions()}
+    exported = ProjectConfig(
+        checks=checks,
+        ignore=settings.ignore,
+        dev_ports=settings.dev_ports,
+        tool_versions=tool_versions,
+    )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(render_profile_toml(exported), encoding="utf-8")
+    out.print(
+        f"[green]Exported profile to {output}[/green] "
+        f"({len(checks)} checks, {len(tool_versions)} tool versions)"
+    )
+
+
+@profile_app.command("import")
+def profile_import(
+    source: Annotated[
+        Path,
+        typer.Argument(help="Path to the .wdd.toml profile file to import."),
+    ],
+    output: Annotated[
+        Path,
+        typer.Option("--output", "-o", help="Destination path for the imported .wdd.toml profile."),
+    ] = Path(".wdd.toml"),
+    force: Annotated[
+        bool,
+        typer.Option("--force", "-f", help="Overwrite existing destination file if it exists."),
+    ] = False,
+    no_color: NoColorOption = False,
+) -> None:
+    """Validate and import a shared .wdd.toml environment profile."""
+    out = _command_console(no_color)
+    try:
+        loaded = load_profile_file(source)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc), param_hint="source") from exc
+
+    if output.exists() and not force:
+        out.print(f"[yellow]{output} already exists. Use --force to overwrite.[/yellow]")
+        raise typer.Exit(code=1)
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(render_profile_toml(loaded), encoding="utf-8")
+    checks_count = len(loaded.checks) if loaded.checks is not None else 0
+    out.print(
+        f"[green]Imported profile to {output}[/green] "
+        f"({checks_count} checks, {len(loaded.tool_versions)} tool versions)"
+    )
 
 
 def main() -> None:
