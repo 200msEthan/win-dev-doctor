@@ -120,6 +120,9 @@ When `.wdd.toml` is absent, the same settings can live under
 `[tool.win-dev-doctor.tool_versions]`. `wdd check --only` overrides project
 check selection. `wdd ports --all` and `--port` override the common port list.
 
+See the [configuration reference](docs/CONFIGURATION.md) for all settings,
+user defaults and precedence rules.
+
 To validate saved reports in CI, run `wdd schema > wdd.schema.json` and pass
 the file to a JSON Schema (Draft 2020-12) validator. The same schema accepts
 both `wdd check --json` (including `--benchmark`) and `wdd path --json`
