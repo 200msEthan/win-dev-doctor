@@ -7,12 +7,12 @@
     "url": "https://github.com/reillywalter/win-dev-doctor",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "win-dev-doctor",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {

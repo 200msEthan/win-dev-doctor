@@ -4,8 +4,39 @@ All notable changes to `win-dev-doctor` are documented in this file.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
+### Added
+- **21+ New Diagnostics:** `ansible`, `atuin`, `bazel`/`bazelisk`, `chezmoi`, `dua`/`ncdu`, `fastfetch`/`neofetch`, `fx`, `graphviz` (`dot`), `lm_studio`, `mongosh`, `mosh`, `ninja`, `oha`, `pandoc`, `playwright`, `podman`, `pyright`, `tesseract`, `torch_cuda` (PyTorch CUDA vs NVIDIA driver), `typst`, and `yazi` (`#463`, `#464`, `#503`, `#511`, `#515`–`#529`, `#622`, `#624`, `#630`).
+- **CLI & Reporting:**
+  - `wdd watch --only` to re-run checks on an interval with change highlighting (`#446`, `#512`).
+  - `wdd explain <check-id>` command (`#465`).
+  - `wdd report --share` with username, hostname, and token sanitizing (`#447`, `#510`).
+  - `wdd check --format junit` JUnit XML output (`#469`), `--clipboard` to copy the Markdown report (`#440`, `#473`), `--timeout` / `WDD_CHECK_TIMEOUT` (`#467`), `--tag` / `-t` (`#621`), `--exclude` (`#613`), and `--ascii` (`#623`).
+  - `wdd ports --process` name filter (`#608`).
+  - `wdd clean --dry-run` per-category size breakdown (`#619`).
+  - `wdd fix --yes` / `--non-interactive` alias (`#618`).
+  - `wdd completion --install` shell completion installer (`#471`).
+  - User-level config support so checks can be disabled once across all projects (`#450`, `#513`).
+- **MCP Server & Setup:**
+  - Added **Gemini CLI** (`#514`) and **Roo Code** (`#472`) support to `wdd setup`.
+  - Added `wdd setup --list` to inspect supported MCP clients (`#617`).
+- **Documentation & Tests:**
+  - Added `docs/CHECKS.md` with auto-generation script, `docs/CI.md`, `docs/CONFIGURATION.md`, `docs/FIX_AND_ROLLBACK.md`, expanded `CONTRIBUTING.md` tutorial, and `README.md` FAQ (`#610`, `#615`, `#616`, `#620`, `#626`).
+  - Added fuzz/property tests for `.wdd.toml`, `wdd init` smoke tests, and MCP stdio JSON report tests (`#609`, `#611`, `#614`).
+
 ### Fixed
-- Automatically use `wdd check --plain` output on non-UTF-8 streams, including legacy Windows cp866/cp1251 consoles (#427).
+- Automatically use `wdd check --plain` output on non-UTF-8 streams, including legacy Windows cp866/cp1251 consoles (`#427`, `#462`).
+- Honor `NO_COLOR` and `--no-color` across command output (`#612`).
+- Kill the Docker process tree on timeout so a stopped Docker Desktop cannot stall checks (`#425`, `#509`).
+- Default MCP HTTP server `--host` to loopback with explicit exposure warning (`#435`, `#468`).
+- Preserve `%VARIABLES%` in user `PATH` as `REG_EXPAND_SZ` (`#504`) and resolve tools through quoted `PATH` entries (`#505`).
+- Match port process names across Unicode forms and keep JSON non-ASCII (`#428`, `#506`).
+- Bounded, side-effect-free WSL distro probe with timeout and localized no-distro handling (`#426`, `#508`).
+- Read UTF-16 Windows Terminal settings and resolve `~/.ssh` / `~/.gitconfig` through redirected Windows profiles (`#422`, `#433`, `#502`, `#507`).
+- Unlink symlinks and junctions instead of recursing into them during cache cleanup (`#432`, `#476`).
+- Keep built-in checks and report duplicate plugin IDs (`#429`, `#477`), create report parent directories on non-ASCII paths (`#434`, `#474`), and share one `PATH` entry identity between report and fixer (`#431`, `#475`).
+- Pin historical Scoop manifests for release updater tests (`#466`).
 
 ## [1.0.0] - 2026-12-13 (Stable Release)
 
