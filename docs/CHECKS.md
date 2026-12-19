@@ -91,6 +91,7 @@ The descriptions below come from each check's registry metadata. A check's sugge
 | `gh-cli` | GitHub CLI | Check whether gh is installed and authenticated with GitHub. |
 | `js-globals` | JS Global Executables | Check whether npm, pnpm and Yarn Classic global executables are on Windows PATH. |
 | `corepack` | Corepack | Check whether Node.js Corepack is on PATH and report its version. |
+| `gh_copilot` | GitHub Copilot CLI | Check whether `gh copilot --version` succeeds and report its version. |
 | `java` | Java (JAVA_HOME) | Check JAVA_HOME validity and whether `java` on PATH matches it. |
 | `cuda` | CUDA / NVIDIA GPU | Check the NVIDIA GPU driver, nvcc toolkit and CUDA_PATH. |
 | `elixir` | Elixir & Mix | Detect Elixir and Mix on PATH and report their versions. |
