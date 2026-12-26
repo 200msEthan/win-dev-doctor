@@ -499,6 +499,7 @@ Regenerate with `uv run python scripts/generate_checks_table.py`.
 | `clock-sync` | windows | Check whether Windows Time is disabled or reports a significant phase offset. |
 | `codex` | ai | Check the Codex CLI version and validate the user config.toml syntax. |
 | `lm_studio` | ai | Check whether the LM Studio CLI (lms) is on PATH and its local server port (1234) is listening. |
+| `local_llm` | ai | Check whether llama-server, vLLM or Jan is on PATH or answering on its default port, and warn when another program holds the port of an installed one. |
 | `ollama` | ai | Check whether Ollama CLI is on PATH and its local API port (11434) is listening. |
 | `playwright` | toolchain | Check whether Playwright is installed and browser binaries exist in the Playwright cache. |
 | `starship-config` | toolchain | Validate the TOML syntax of the Starship prompt configuration. |
