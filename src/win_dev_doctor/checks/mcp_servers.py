@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import shutil
 from typing import Any
 
 from win_dev_doctor.mcp_setup import CLIENTS, read_servers
@@ -24,8 +23,7 @@ def _missing_command(entry: dict[str, Any]) -> tuple[str | None, bool]:
     if which_tool(command) or (isinstance(own_path, str) and which_tool(command, {"PATH": own_path})):
         return None, True
     if os.path.isabs(command):
-        # On Windows, `C:\nodejs\npx` also starts npx.cmd.
-        return (None if shutil.which(command) else command), True
+        return command, True
     # Never show what follows the program name: arguments can hold tokens.
     program = command.split()[0]
     if program != command and which_tool(program):

@@ -86,6 +86,17 @@ def test_absolute_paths(configure: Configure, tmp_path: Path) -> None:
     assert _run().details == [f"Cursor: files: command not found: {gone}"]
 
 
+def test_windows_path_without_the_suffix(
+    configure: Configure, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    script = tmp_path / "npx.cmd"
+    script.write_text("", encoding="utf-8")
+    configure("cursor", files={"command": str(script.with_suffix(""))})
+    monkeypatch.setattr("win_dev_doctor.tool_lookup._candidates", lambda name: [f"{name}.exe", f"{name}.cmd"])
+    monkeypatch.setattr("win_dev_doctor.tool_lookup._is_executable", lambda path: Path(path).is_file())
+    assert _run().status == Status.OK
+
+
 def test_command_on_the_path_that_the_entry_sets(configure: Configure, tmp_path: Path) -> None:
     folder = tmp_path / "own"
     folder.mkdir()
