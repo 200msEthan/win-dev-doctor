@@ -508,6 +508,7 @@ Regenerate with `uv run python scripts/generate_checks_table.py`.
 | `xcode-clt` | toolchain | Check that macOS has an existing developer directory selected by xcode-select. |
 | `java-android` | toolchain | Check JAVA_HOME, Android SDK locations, and Java and ADB PATH precedence. |
 | `clock-sync` | windows | Check whether Windows Time is disabled or reports a significant phase offset. |
+| `claude` | ai | Check the Claude Code CLI version and validate user settings.json syntax. |
 | `codex` | ai | Check the Codex CLI version and validate the user config.toml syntax. |
 | `lm_studio` | ai | Check whether the LM Studio CLI (lms) is on PATH and its local server port (1234) is listening. |
 | `local_llm` | ai | Check whether llama-server, vLLM or Jan is on PATH or answering on its default port, and warn when another program holds the port of an installed one. |
