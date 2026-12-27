@@ -361,6 +361,7 @@ Regenerate with `uv run python scripts/generate_checks_table.py`.
 | `bun` | toolchain | Check whether the Bun runtime is installed and ~/.bun/bin is on PATH. |
 | `gh-cli` | toolchain | Check whether gh is installed and authenticated with GitHub. |
 | `js-globals` | toolchain | Check whether npm, pnpm and Yarn Classic global executables are on Windows PATH. |
+| `user-bin-links` | path | Scan user dev bin directories (~/.local/bin, ~/go/bin, CARGO_HOME/bin, APPDATA/npm) for broken symlinks or zero-byte shims. |
 | `corepack` | toolchain | Check whether Node.js Corepack is on PATH and report its version. |
 | `gh_copilot` | toolchain | Check whether `gh copilot --version` succeeds and report its version. |
 | `java` | toolchain | Check JAVA_HOME validity and whether `java` on PATH matches it. |

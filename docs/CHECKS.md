@@ -54,6 +54,7 @@ The descriptions below come from each check's registry metadata. A check's sugge
 | ID | Check | What it inspects |
 | --- | --- | --- |
 | `app-aliases` | Windows App Execution Aliases | Check whether the WindowsApps Python execution alias shadows the real python.exe on PATH. |
+| `user-bin-links` | User Dev Bin Links & Shims | Scan user dev bin directories (~/.local/bin, ~/go/bin, CARGO_HOME/bin, APPDATA/npm) for broken symlinks or zero-byte shims. |
 
 ## Performance
 
