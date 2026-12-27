@@ -27,6 +27,7 @@ The descriptions below come from each check's registry metadata. A check's sugge
 | --- | --- | --- |
 | `codex` | OpenAI Codex CLI | Check the Codex CLI version and validate the user config.toml syntax. |
 | `lm_studio` | LM Studio Local AI | Check whether the LM Studio CLI (lms) is on PATH and its local server port (1234) is listening. |
+| `local_llm` | Local LLM servers | Check whether llama-server, vLLM or Jan is on PATH or answering on its default port, and warn when another program holds the port of an installed one. |
 | `ollama` | Ollama Local AI | Check whether Ollama CLI is on PATH and its local API port (11434) is listening. |
 
 ## Disk
