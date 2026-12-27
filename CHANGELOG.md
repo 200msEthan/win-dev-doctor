@@ -4,6 +4,36 @@ All notable changes to `win-dev-doctor` are documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-27
+
+### Added
+- **15 New Diagnostics:**
+  - **AI & MCP:** `claude` (Claude Code CLI version & `settings.json` validation, `#665`), `codex` (OpenAI Codex CLI version & `config.toml` validation, `#666`), `mcp-servers` (missing commands across registered MCP client configs, `#677`), `local_llm` (`llama-server`, `vLLM`, `Jan` default port conflicts, `#673`), and `gh copilot` (`#482`, `#633`).
+  - **Developer Toolchains & Languages:** `mypy` (`#538`, `#629`), `kotlin` (`kotlinc`, `#635`), `scala`/`sbt` (`#545`, `#634`), `meson` (`#670`), and `nginx` (`#668`).
+  - **Windows & Workspace Hygiene:** `workspace-deps` (bloated `node_modules`/`.venv`/`target`, `#674`), `user-bin-links` (broken symlinks & zero-byte shims, `#675`), `~/.ssh/config` permissions & syntax (`#579`, `#639`), Windows paging file status (`#636`), and `TEMP`/`TMP` writability & free space (`#637`).
+- **CLI & Workflows:**
+  - `wdd check --format html` standalone visual report (`#669`).
+  - `wdd check --quick` fast mode skipping slow network/VM checks, plus `wdd doctor` alias (`#671`).
+  - `wdd check --changed` and `--failed` using the last check snapshot (`#672`).
+  - `wdd check --watch` retry failing checks until recovery (`#640`).
+  - `wdd fix --only <check_id>` to safely apply a single check fix (`#663`).
+  - `wdd init --preset python|node|rust|ai|docker` templates (`#664`).
+  - `wdd profile export` and `wdd profile import` (`#632`).
+  - `wdd diff --baseline` (`#631`).
+  - Zsh completion output and installation (`#638`).
+  - **Continue** MCP client support in `wdd setup` (`#642`).
+- **Documentation:**
+  - Auto-generated full check table in `README.md` via `scripts/generate_checks_table.py` (`#453`, `#667`).
+  - Expanded `SECURITY.md` with threat model for `fix`, `kill`, `clean`, and MCP (`#461`, `#627`).
+  - Added `docs/MCP.md` reference for MCP tools, resources, prompts, and client configs (`#456`, `#625`, `#628`).
+
+### Fixed
+- Warn when `.wslconfig` memory or swap exceeds host RAM (`#676`).
+- Show Windows optional feature states when WSL or Docker probes fail (`#678`).
+- Suggest existing commands in `wdd explain` (`#641`).
+- Log plugin load failures in `registry.py` instead of swallowing errors silently (`207e97c`).
+- Escape `|` and newlines in `--markdown` / `--clipboard` table cells (`207e97c`).
+
 ## [1.1.0] - 2026-12-18
 
 ### Added
