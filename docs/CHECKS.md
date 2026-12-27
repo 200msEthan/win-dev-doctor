@@ -38,6 +38,7 @@ The descriptions below come from each check's registry metadata. A check's sugge
 | `disk-space` | Free Disk Space | Check free space on the system drive and the current workspace drive. |
 | `gomodcache` | Go Module Cache | Report the location and size of the Go module cache. |
 | `temp-dir` | TEMP / TMP Directories | Verify TEMP and TMP point to existing writable directories with sufficient free space. |
+| `workspace-deps` | Workspace Dependencies Bloat | Detect bloated node_modules, .venv, target, and build directories in the current workspace. |
 | `vhdx-bloat` | Docker & WSL2 VHDX Size | Detect oversized Docker Desktop and WSL2 .vhdx virtual disks. |
 
 ## Environment
