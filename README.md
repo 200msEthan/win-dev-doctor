@@ -416,7 +416,7 @@ Regenerate with `uv run python scripts/generate_checks_table.py`.
 | `lazygit` | toolchain | Check whether lazygit is on PATH and report its version. |
 | `starship` | toolchain | Check whether Starship is on PATH and report its version. |
 | `task-runner` | toolchain | Check whether the Taskfile runner is on PATH and report its version. |
-| `uv` | toolchain | Check whether uv is on PATH and report its version. |
+| `uv` | toolchain | Check uv availability, version, and its global tool directory on PATH. |
 | `zoxide` | toolchain | Check whether zoxide is on PATH and report its version. |
 | `k9s` | toolchain | Check whether k9s is on PATH and report its version. |
 | `mkcert` | toolchain | Check whether mkcert is on PATH and report its version. |

@@ -144,7 +144,7 @@ The descriptions below come from each check's registry metadata. A check's sugge
 | `lazygit` | lazygit | Check whether lazygit is on PATH and report its version. |
 | `starship` | Starship | Check whether Starship is on PATH and report its version. |
 | `task-runner` | Task (Taskfile) | Check whether the Taskfile runner is on PATH and report its version. |
-| `uv` | uv | Check whether uv is on PATH and report its version. |
+| `uv` | uv | Check uv availability, version, and its global tool directory on PATH. |
 | `zoxide` | zoxide | Check whether zoxide is on PATH and report its version. |
 | `k9s` | k9s | Check whether k9s is on PATH and report its version. |
 | `mkcert` | mkcert | Check whether mkcert is on PATH and report its version. |
