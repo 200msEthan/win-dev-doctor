@@ -21,7 +21,7 @@ runner = CliRunner()
 
 def test_list_json_metadata_without_running_checks(monkeypatch) -> None:
     check = SimpleNamespace(
-        id="example", category="toolchain", name="Example Check",
+        id="example", category="toolchain", name="Example Check", tags=("Example", "CI"),
         description='A "quoted" description with [brackets].',
         run=lambda: pytest.fail("Listing must not run diagnostics"),
     )
@@ -32,8 +32,22 @@ def test_list_json_metadata_without_running_checks(monkeypatch) -> None:
     assert result.exit_code == 0
     assert json.loads(result.stdout) == [{
         "id": "example", "category": "toolchain", "name": "Example Check",
+        "tags": ["ci", "example", "toolchain"],
         "description": 'A "quoted" description with [brackets].',
     }]
+
+
+def test_list_json_includes_resolved_ecosystem_tags(monkeypatch) -> None:
+    check = SimpleNamespace(
+        id="ruff", category="toolchain", name="Ruff", tags=(),
+        description="Check ruff.", run=lambda: pytest.fail("Listing must not run diagnostics"),
+    )
+    monkeypatch.setattr("win_dev_doctor.cli.discover_checks", lambda **_kwargs: [check])
+
+    result = runner.invoke(app, ["list", "--json"])
+
+    assert result.exit_code == 0
+    assert json.loads(result.stdout)[0]["tags"] == ["python", "toolchain"]
 
 
 def test_list_json_empty_registry(monkeypatch) -> None:

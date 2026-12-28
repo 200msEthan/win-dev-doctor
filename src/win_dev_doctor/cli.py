@@ -1033,7 +1033,13 @@ def list_checks(
         return
     if json_out:
         typer.echo(json.dumps([
-            {"id": chk.id, "category": chk.category, "name": chk.name, "description": chk.description}
+            {
+                "id": chk.id,
+                "category": chk.category,
+                "name": chk.name,
+                "tags": sorted(check_tags(chk)) if hasattr(chk, "tags") else [],
+                "description": chk.description,
+            }
             for chk in checks
         ], indent=2))
         return

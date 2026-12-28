@@ -63,7 +63,7 @@ Run `scoop update win-dev-doctor` to upgrade.
 ### List available checks
 ```powershell
 wdd list             # Human-readable table
-wdd list --json      # JSON array: id, category, name, description
+wdd list --json      # JSON array: id, category, name, tags, description
 wdd list --category toolchain  # Only checks in one category (works with --json)
 wdd list --count     # Only the number of checks (works with --category)
 ```
