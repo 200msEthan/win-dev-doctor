@@ -388,6 +388,7 @@ Regenerate with `uv run python scripts/generate_checks_table.py`.
 | `meson` | toolchain | Check whether Meson is on PATH and report its version. |
 | `pipx` | toolchain | Report the pipx version and whether its installed apps can be found on PATH. |
 | `fzf` | toolchain | Check whether fzf (fuzzy finder) is on PATH and report its version. |
+| `git-editor` | toolchain | Verify that global git config core.editor points to an installed editor on PATH or disk. |
 | `pip-config` | toolchain | Check pip configuration files for malformed package index URLs. |
 | `py-packaging` | toolchain | Detect poetry, pdm, hatch, twine, and ruff on PATH and check Poetry virtualenv settings. |
 | `git-cred` | toolchain | Check that a global git credential.helper stores the passwords of remotes. |

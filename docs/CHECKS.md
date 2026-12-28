@@ -121,6 +121,7 @@ The descriptions below come from each check's registry metadata. A check's sugge
 | `meson` | Meson | Check whether Meson is on PATH and report its version. |
 | `pipx` | pipx | Report the pipx version and whether its installed apps can be found on PATH. |
 | `fzf` | fzf | Check whether fzf (fuzzy finder) is on PATH and report its version. |
+| `git-editor` | Git Core Editor | Verify that global git config core.editor points to an installed editor on PATH or disk. |
 | `pip-config` | pip Configuration | Check pip configuration files for malformed package index URLs. |
 | `py-packaging` | Python Packaging Tools | Detect poetry, pdm, hatch, twine, and ruff on PATH and check Poetry virtualenv settings. |
 | `git-cred` | Git Credential Helper | Check that a global git credential.helper stores the passwords of remotes. |
