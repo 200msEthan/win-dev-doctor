@@ -51,6 +51,7 @@ The descriptions below come from each check's registry metadata. A check's sugge
 | `path` | PATH Health | Detect missing folders, duplicate entries, and shadowed dev binaries in PATH. |
 | `env` | Dev Env Variables | Check TEMP/TMP validity, global PYTHONHOME/PYTHONPATH leaks, and proxy variables. |
 | `path-length` | PATH Length | Warn before the persisted User PATH (2048 chars) or System PATH (4096 chars) reaches the Windows length limit. |
+| `python-utf8` | Python UTF-8 Env Settings | Check PYTHONUTF8 and PYTHONIOENCODING settings to prevent legacy code page issues on Windows. |
 | `ssl-ca` | Custom SSL CA Bundles | Verify SSL_CERT_FILE, REQUESTS_CA_BUNDLE, NODE_EXTRA_CA_CERTS, and PIP_CERT paths. |
 | `node-options` | Node.js NODE_OPTIONS Memory Limit | Verify NODE_OPTIONS --max-old-space-size is valid and does not exceed physical RAM. |
 

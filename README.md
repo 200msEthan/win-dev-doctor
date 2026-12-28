@@ -351,6 +351,7 @@ Regenerate with `uv run python scripts/generate_checks_table.py`.
 | `env` | environment | Check TEMP/TMP validity, global PYTHONHOME/PYTHONPATH leaks, and proxy variables. |
 | `path-length` | environment | Warn before the persisted User PATH (2048 chars) or System PATH (4096 chars) reaches the Windows length limit. |
 | `app-aliases` | path | Check whether the WindowsApps Python execution alias shadows the real python.exe on PATH. |
+| `python-utf8` | environment | Check PYTHONUTF8 and PYTHONIOENCODING settings to prevent legacy code page issues on Windows. |
 | `ssl-ca` | environment | Verify SSL_CERT_FILE, REQUESTS_CA_BUNDLE, NODE_EXTRA_CA_CERTS, and PIP_CERT paths. |
 | `node-options` | environment | Verify NODE_OPTIONS --max-old-space-size is valid and does not exceed physical RAM. |
 | `long-paths` | windows | Verify Win32 LongPathsEnabled registry setting (prevents MAX_PATH 260-char errors). |
