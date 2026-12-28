@@ -33,6 +33,7 @@ from win_dev_doctor.check_diff import read_statuses, status_change
 from win_dev_doctor.check_history import load_check_snapshot, save_check_snapshot
 from win_dev_doctor.checks.caches import (
     clean_cache_dir,
+    filter_caches_by_category,
     format_bytes,
     scan_caches,
     summarize_caches_by_category,
@@ -1535,6 +1536,14 @@ def clean(
         str | None,
         typer.Option("--target", "-t", help="Comma-separated cache IDs to clean (e.g. pip,uv,npm)."),
     ] = None,
+    category: Annotated[
+        str | None,
+        typer.Option(
+            "--category",
+            "-c",
+            help="Filter caches by category or cache name (e.g. python, node, pip, npm, uv, cargo).",
+        ),
+    ] = None,
     older_than: Annotated[
         int | None,
         typer.Option(
@@ -1563,6 +1572,8 @@ def clean(
     if target:
         wanted = {t.strip().lower() for t in target.split(",") if t.strip()}
         caches = [c for c in caches if c.id.lower() in wanted]
+    if category:
+        caches = filter_caches_by_category(caches, category)
 
     if json_out:
         rows: list[dict[str, str | int]] = []

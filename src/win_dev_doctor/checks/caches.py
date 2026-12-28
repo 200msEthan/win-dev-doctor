@@ -42,6 +42,29 @@ def cache_category(cache_id: str) -> str:
     return CACHE_CATEGORIES.get(cache_id.lower(), "Other")
 
 
+_CATEGORY_ALIASES: dict[str, str] = {
+    "node": "node.js",
+    "nodejs": "node.js",
+    "dotnet": ".net",
+}
+
+
+def filter_caches_by_category(caches: list[CacheTarget], category: str) -> list[CacheTarget]:
+    """Filter cache targets by category name (e.g. python, node.js, rust) or cache ID (e.g. pip, npm)."""
+    tokens = {
+        _CATEGORY_ALIASES.get(t.strip().lower(), t.strip().lower())
+        for t in category.split(",")
+        if t.strip()
+    }
+    if not tokens:
+        return list(caches)
+    return [
+        c
+        for c in caches
+        if c.id.lower() in tokens or cache_category(c.id).lower() in tokens
+    ]
+
+
 def summarize_caches_by_category(caches: list[CacheTarget]) -> list[tuple[str, int, int]]:
     """Aggregate cache counts and byte sizes by category, largest first."""
     totals: dict[str, tuple[int, int]] = {}
