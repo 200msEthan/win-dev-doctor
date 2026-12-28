@@ -352,6 +352,7 @@ Regenerate with `uv run python scripts/generate_checks_table.py`.
 | `path-length` | environment | Warn before the persisted User PATH (2048 chars) or System PATH (4096 chars) reaches the Windows length limit. |
 | `app-aliases` | path | Check whether the WindowsApps Python execution alias shadows the real python.exe on PATH. |
 | `ssl-ca` | environment | Verify SSL_CERT_FILE, REQUESTS_CA_BUNDLE, NODE_EXTRA_CA_CERTS, and PIP_CERT paths. |
+| `node-options` | environment | Verify NODE_OPTIONS --max-old-space-size is valid and does not exceed physical RAM. |
 | `long-paths` | windows | Verify Win32 LongPathsEnabled registry setting (prevents MAX_PATH 260-char errors). |
 | `encoding` | windows | Check the Windows console code page and Python UTF-8 mode. |
 | `powershell-policy` | windows | Inspect the effective Windows PowerShell execution policy and user profile size. |
