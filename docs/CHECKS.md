@@ -27,6 +27,7 @@ The descriptions below come from each check's registry metadata. A check's sugge
 | --- | --- | --- |
 | `claude` | Claude Code | Check the Claude Code CLI version and validate user settings.json syntax. |
 | `codex` | OpenAI Codex CLI | Check the Codex CLI version and validate the user config.toml syntax. |
+| `cursor` | Cursor CLI | Check whether the cursor CLI is on PATH and report its version. |
 | `gemini` | Gemini CLI | Check the Gemini CLI version and validate user settings.json syntax. |
 | `huggingface` | Hugging Face CLI | Look for hf or huggingface-cli on PATH and measure the default Hugging Face cache. |
 | `lm_studio` | LM Studio Local AI | Check whether the LM Studio CLI (lms) is on PATH and its local server port (1234) is listening. |

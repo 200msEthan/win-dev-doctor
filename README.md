@@ -517,6 +517,7 @@ Regenerate with `uv run python scripts/generate_checks_table.py`.
 | `clock-sync` | windows | Check whether Windows Time is disabled or reports a significant phase offset. |
 | `claude` | ai | Check the Claude Code CLI version and validate user settings.json syntax. |
 | `codex` | ai | Check the Codex CLI version and validate the user config.toml syntax. |
+| `cursor` | ai | Check whether the cursor CLI is on PATH and report its version. |
 | `gemini` | ai | Check the Gemini CLI version and validate user settings.json syntax. |
 | `huggingface` | ai | Look for hf or huggingface-cli on PATH and measure the default Hugging Face cache. |
 | `lm_studio` | ai | Check whether the LM Studio CLI (lms) is on PATH and its local server port (1234) is listening. |
