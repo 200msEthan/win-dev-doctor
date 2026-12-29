@@ -515,6 +515,7 @@ Regenerate with `uv run python scripts/generate_checks_table.py`.
 | `xcode-clt` | toolchain | Check that macOS has an existing developer directory selected by xcode-select. |
 | `java-android` | toolchain | Check JAVA_HOME, Android SDK locations, and Java and ADB PATH precedence. |
 | `clock-sync` | windows | Check whether Windows Time is disabled or reports a significant phase offset. |
+| `aider` | ai | Check whether aider is on PATH and report its version. |
 | `claude` | ai | Check the Claude Code CLI version and validate user settings.json syntax. |
 | `codex` | ai | Check the Codex CLI version and validate the user config.toml syntax. |
 | `cursor` | ai | Check whether the cursor CLI is on PATH and report its version. |

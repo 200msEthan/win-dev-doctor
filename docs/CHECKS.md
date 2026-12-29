@@ -25,6 +25,7 @@ The descriptions below come from each check's registry metadata. A check's sugge
 
 | ID | Check | What it inspects |
 | --- | --- | --- |
+| `aider` | Aider CLI | Check whether aider is on PATH and report its version. |
 | `claude` | Claude Code | Check the Claude Code CLI version and validate user settings.json syntax. |
 | `codex` | OpenAI Codex CLI | Check the Codex CLI version and validate the user config.toml syntax. |
 | `cursor` | Cursor CLI | Check whether the cursor CLI is on PATH and report its version. |
