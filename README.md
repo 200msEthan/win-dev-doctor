@@ -377,7 +377,7 @@ Regenerate with `uv run python scripts/generate_checks_table.py`.
 | `zig` | toolchain | Detect Zig compiler on PATH and report its version. |
 | `git` | toolchain | Verify Git identity, core.longpaths, and line-ending (core.autocrlf) settings. |
 | `git-defaults` | toolchain | Report the global init.defaultBranch and pull.rebase settings. |
-| `git-signing` | toolchain | Check global Git signing settings and the configured signing executable. |
+| `git-signing` | toolchain | Check global Git signing settings, the signing executable, and the SSH signing key file. |
 | `git-lfs` | toolchain | Check whether Git LFS is installed and its smudge filter is initialized. |
 | `ssh` | toolchain | Check for default SSH keys in ~/.ssh, whether ssh-agent is reachable and, on Windows, whether the ssh-agent service is enabled and running. |
 | `ssh-config` | toolchain | Check that ~/.ssh/config is readable, safe to use and has no obvious syntax errors. |

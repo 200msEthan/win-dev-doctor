@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+from pathlib import Path
 
 from win_dev_doctor.checks.git_config import _git_config_get
 from win_dev_doctor.models import BaseCheck, CheckResult, Status
@@ -14,11 +15,28 @@ _SIGNERS = {
 }
 
 
+def _ssh_key_file_missing(signing_key: str) -> bool:
+    """Tell whether an SSH user.signingkey names a key file that does not exist."""
+    # Git reads these two prefixes as the public key itself, and anything else as a path.
+    if signing_key.startswith(("key::", "ssh-")):
+        return False
+    # --type=path expands ~ the way Git does when it signs.
+    expanded = _git_config_get("user.signingkey", type_="path")
+    if not expanded:
+        return False
+    path = Path(expanded)
+    # A relative path depends on the repository, so a global check cannot judge it.
+    if not path.is_absolute():
+        return False
+    # ssh-keygen also accepts the private key's path when only the .pub file is on disk.
+    return not (path.is_file() or path.with_name(f"{path.name}.pub").is_file())
+
+
 class GitSigningCheck(BaseCheck):
     id = "git-signing"
     name = "Git Commit Signing"
     category = "toolchain"
-    description = "Check global Git signing settings and the configured signing executable."
+    description = "Check global Git signing settings, the signing executable, and the SSH signing key file."
     order = 40
 
     def run(self) -> CheckResult:
@@ -58,11 +76,14 @@ class GitSigningCheck(BaseCheck):
         warnings = []
         if not shutil.which(program or default_program):
             warnings.append(f"The {gpg_format} signing program could not be found")
-        have_signing_key = bool(_git_config_get("user.signingkey"))
+        signing_key = _git_config_get("user.signingkey")
+        have_signing_key = bool(signing_key)
         if not have_signing_key and gpg_format == "ssh":
             have_signing_key = bool(_git_config_get("gpg.ssh.defaultKeyCommand"))
         if not have_signing_key:
             warnings.append("No explicit user.signingkey is configured")
+        elif signing_key and gpg_format == "ssh" and _ssh_key_file_missing(signing_key):
+            warnings.append("user.signingkey points to an SSH key file that does not exist")
 
         summary = f"commit.gpgsign=true, gpg.format={gpg_format}"
         if warnings:

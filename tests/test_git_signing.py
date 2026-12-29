@@ -73,6 +73,53 @@ def test_ssh_can_use_configured_command_to_choose_the_key(monkeypatch):
     assert git_signing.GitSigningCheck().run().status is Status.OK
 
 
+@pytest.mark.skipif(shutil.which("git") is None, reason="requires Git")
+@pytest.mark.parametrize(
+    ("signing_key", "status"),
+    [
+        ("{home}/.ssh/id_signing.pub", Status.OK),
+        ("~/.ssh/id_signing.pub", Status.OK),
+        # The private key may live in an agent or on a token, with only the .pub file on disk.
+        ("~/.ssh/id_signing", Status.OK),
+        ("~/.ssh/id_deleted.pub", Status.WARN),
+        ("{home}/.ssh/id_deleted", Status.WARN),
+        ("~/.ssh", Status.WARN),
+        # Not a path, or a path that only means something inside one repository.
+        ("ssh-ed25519 AAAAexample", Status.OK),
+        ("key::ecdsa-sha2-nistp256 AAAAexample", Status.OK),
+        ("keys/id_deleted.pub", Status.OK),
+    ],
+)
+def test_ssh_signing_key_file_must_exist(monkeypatch, tmp_path, signing_key, status):
+    ssh_dir = tmp_path / ".ssh"
+    ssh_dir.mkdir()
+    (ssh_dir / "id_signing.pub").write_text("ssh-ed25519 AAAAexample\n", encoding="utf-8")
+    signing_key = signing_key.format(home=tmp_path.as_posix())
+    config_file = tmp_path / "gitconfig"
+    config_file.write_text(
+        f"[commit]\n gpgsign = true\n[gpg]\n format = ssh\n[user]\n signingkey = {signing_key}\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(config_file))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    git = shutil.which("git")
+    monkeypatch.setattr(git_signing.shutil, "which", {"git": git, "ssh-keygen": "ssh-keygen"}.get)
+
+    result = git_signing.GitSigningCheck().run()
+
+    assert result.status is status
+    missing = ["user.signingkey points to an SSH key file that does not exist"]
+    assert result.details == (missing if status is Status.WARN else [])
+    assert signing_key not in str(result.to_dict())
+
+
+def test_openpgp_key_id_is_not_read_as_a_path(monkeypatch):
+    config = {"commit.gpgsign": "true", "user.signingkey": "/not/a/file"}
+    monkeypatch.setattr(git_signing, "_git_config_get", lambda key, **options: config.get(key))
+    monkeypatch.setattr(git_signing.shutil, "which", {"git": "git", "gpg": "gpg"}.get)
+    assert git_signing.GitSigningCheck().run().status is Status.OK
+
+
 def test_no_git_is_informational(monkeypatch):
     monkeypatch.setattr(git_signing.shutil, "which", lambda _: None)
     result = git_signing.GitSigningCheck().run()
