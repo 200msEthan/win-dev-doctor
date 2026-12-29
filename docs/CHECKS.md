@@ -34,6 +34,7 @@ The descriptions below come from each check's registry metadata. A check's sugge
 | `local_llm` | Local LLM servers | Check whether llama-server, vLLM or Jan is on PATH or answering on its default port, and warn when another program holds the port of an installed one. |
 | `mcp-servers` | MCP server commands | Check that the command of each MCP server in Claude, Cursor, VS Code, Gemini CLI, Continue and other client configs exists. Never starts a server or shows its arguments. |
 | `ollama` | Ollama Local AI | Check whether Ollama CLI is on PATH and its local API port (11434) is listening. |
+| `opencode-goose` | OpenCode / Goose CLI | Check whether opencode or goose AI coding CLI is on PATH and report its version. |
 
 ## Disk
 

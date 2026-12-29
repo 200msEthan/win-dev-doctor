@@ -524,6 +524,7 @@ Regenerate with `uv run python scripts/generate_checks_table.py`.
 | `local_llm` | ai | Check whether llama-server, vLLM or Jan is on PATH or answering on its default port, and warn when another program holds the port of an installed one. |
 | `mcp-servers` | ai | Check that the command of each MCP server in Claude, Cursor, VS Code, Gemini CLI, Continue and other client configs exists. Never starts a server or shows its arguments. |
 | `ollama` | ai | Check whether Ollama CLI is on PATH and its local API port (11434) is listening. |
+| `opencode-goose` | ai | Check whether opencode or goose AI coding CLI is on PATH and report its version. |
 | `playwright` | toolchain | Check whether Playwright is installed and browser binaries exist in the Playwright cache. |
 | `starship-config` | toolchain | Validate the TOML syntax of the Starship prompt configuration. |
 | `virtualization` | windows | Inspect the Windows hypervisor and CPU firmware virtualization flags. |
